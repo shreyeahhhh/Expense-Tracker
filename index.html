@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Personal Expense Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="dashboard-shell">
+      <aside class="side-rail" aria-label="Dashboard navigation">
+        <div class="brand-mark" aria-label="Expense Tracker">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 3 21 8v8l-9 5-9-5V8l9-5Z" />
+            <path d="M8.5 12h7M12 8.5v7" />
+          </svg>
+        </div>
+
+        <nav class="rail-nav" aria-label="Sections">
+          <a class="rail-link active" href="#dashboard" title="Dashboard" aria-label="Dashboard">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />
+            </svg>
+          </a>
+          <a class="rail-link" href="#expenseForm" title="Add expense" aria-label="Add expense">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M8 2v4M16 2v4M3 10h18M5 5h14v17H5z" />
+            </svg>
+          </a>
+          <a class="rail-link" href="#transactions" title="Transactions" aria-label="Transactions">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M5 6h14M5 12h14M5 18h9" />
+            </svg>
+          </a>
+          <a class="rail-link" href="#analytics" title="Analytics" aria-label="Analytics">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M4 19V5M9 19v-7M14 19V8M19 19v-4" />
+            </svg>
+          </a>
+          <a class="rail-link" href="#plan" title="Money plan" aria-label="Money plan">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M4 7h16M4 12h16M4 17h10" />
+              <path d="M17 16l2 2 3-4" />
+            </svg>
+          </a>
+        </nav>
+      </aside>
+
+      <main id="dashboard" class="dashboard-grid">
+        <section class="left-pane" aria-label="Expense entry and transactions">
+          <header class="pane-header">
+            <div>
+              <p class="eyebrow">Cards analytics</p>
+              <h1>My Expenses</h1>
+            </div>
+            <div class="mini-pager" aria-hidden="true">
+              <span></span>
+              <span></span>
+            </div>
+          </header>
+
+          <section class="entry-card" aria-labelledby="formTitle">
+            <div class="entry-card-top">
+              <div>
+                <p class="entry-label">Expense card</p>
+                <h2 id="formTitle">Add expense</h2>
+              </div>
+              <button type="button" id="cancelEditBtn" class="icon-button ghost hidden" title="Cancel edit" aria-label="Cancel edit">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <form id="expenseForm" novalidate>
+              <input type="hidden" id="expenseId" />
+
+              <div class="field">
+                <label for="title">Title</label>
+                <input id="title" name="title" type="text" maxlength="120" autocomplete="off" placeholder="Coffee at Starbucks" required />
+                <small id="titleError" class="error"></small>
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label for="amount">Amount</label>
+                  <input id="amount" name="amount" type="number" min="0.01" max="999999999.99" step="0.01" inputmode="decimal" placeholder="0.00" required />
+                  <small id="amountError" class="error"></small>
+                </div>
+
+                <div class="field">
+                  <label for="date">Date</label>
+                  <input id="date" name="date" type="date" required />
+                  <small id="dateError" class="error"></small>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label for="category">Category</label>
+                  <select id="category" name="category" required>
+                    <option value="Food">Food</option>
+                    <option value="Transport">Transport</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Bills">Bills</option>
+                    <option value="Entertainment">Entertainment</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <small id="categoryError" class="error"></small>
+                </div>
+
+                <div class="field note-mini">
+                  <label for="note">Note</label>
+                  <textarea id="note" name="note" rows="2" maxlength="1000" placeholder="Optional details"></textarea>
+                  <div class="field-foot">
+                    <small id="noteError" class="error"></small>
+                    <small><span id="noteCount">0</span>/1000</small>
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" id="submitBtn" class="primary-action">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                <span>Add expense</span>
+              </button>
+            </form>
+          </section>
+
+          <div class="balance-row">
+            <div class="balance-block">
+              <span>Total spent</span>
+              <strong id="allTimeTotal">0.00</strong>
+            </div>
+            <div class="balance-block">
+              <span id="currentMonthLabel">This month</span>
+              <strong id="monthTotal">0.00</strong>
+            </div>
+            <div class="balance-block emphasis">
+              <span>Safe to spend</span>
+              <strong id="safeToSpend">0.00</strong>
+            </div>
+          </div>
+
+          <section id="transactions" class="transactions-panel" aria-labelledby="listTitle">
+            <div class="section-heading">
+              <h2 id="listTitle">Transaction</h2>
+              <span><strong id="expenseCount">0</strong> total</span>
+            </div>
+
+            <p id="filterWarning" class="filter-warning hidden" role="status"></p>
+            <div id="emptyState" class="empty-state hidden">
+              <strong>No expenses found</strong>
+              <span>Add an expense or clear filters to see the full list.</span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Note</th>
+                    <th class="actions-col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="expenseRows"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section id="analytics" class="right-pane" aria-label="Analytics and filters">
+          <header class="top-tools">
+            <form id="filterForm" class="filters" novalidate>
+              <label class="search-field">
+                <span>Search</span>
+                <input id="filterTitle" type="search" placeholder="Search" autocomplete="off" />
+              </label>
+
+              <button type="submit" class="search-button" title="Search title" aria-label="Search title">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="m21 21-4.2-4.2M10.8 18a7.2 7.2 0 1 1 0-14.4 7.2 7.2 0 0 1 0 14.4Z" />
+                </svg>
+              </button>
+
+              <label class="filter-field">
+                <span>Category</span>
+                <select id="filterCategory">
+                  <option value="">All</option>
+                  <option value="Food">Food</option>
+                  <option value="Transport">Transport</option>
+                  <option value="Shopping">Shopping</option>
+                  <option value="Bills">Bills</option>
+                  <option value="Entertainment">Entertainment</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+
+              <label class="filter-field compact">
+                <span>From</span>
+                <input id="filterFrom" type="date" />
+              </label>
+
+              <label class="filter-field compact">
+                <span>To</span>
+                <input id="filterTo" type="date" />
+              </label>
+
+              <button type="button" id="clearFiltersBtn" class="icon-button" title="Clear filters" aria-label="Clear filters">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
+                </svg>
+              </button>
+            </form>
+
+            <div class="profile-chip" aria-label="User profile">
+              <div>
+                <strong>Local User</strong>
+                <span>Expense Manager</span>
+              </div>
+              <span class="avatar">LU</span>
+            </div>
+          </header>
+
+          <section class="plan-overview" aria-label="Monthly spending plan">
+            <article class="plan-stat primary">
+              <span>In my pocket</span>
+              <strong id="safeToSpendCard">0.00</strong>
+            </article>
+            <article class="plan-stat">
+              <span>Income</span>
+              <strong id="planIncomeTotal">0.00</strong>
+            </article>
+            <article class="plan-stat">
+              <span>Bills</span>
+              <strong id="planRecurringTotal">0.00</strong>
+            </article>
+            <article class="plan-stat">
+              <span>Goal</span>
+              <strong id="planGoalTotal">0.00</strong>
+            </article>
+          </section>
+
+          <section id="plan" class="planning-panel" aria-labelledby="planTitle">
+            <div class="section-heading">
+              <h2 id="planTitle">Money plan</h2>
+              <span>Budget, goals, services</span>
+            </div>
+
+            <form id="planForm" class="plan-form" novalidate>
+              <div class="plan-form-grid">
+                <label class="plan-field">
+                  <span>Monthly income</span>
+                  <input id="planIncome" type="number" min="0" max="999999999.99" step="0.01" inputmode="decimal" placeholder="0.00" />
+                </label>
+                <label class="plan-field">
+                  <span>Savings goal</span>
+                  <input id="savingsGoal" type="number" min="0" max="999999999.99" step="0.01" inputmode="decimal" placeholder="0.00" />
+                </label>
+              </div>
+
+              <div class="budget-grid" aria-label="Monthly category budgets">
+                <label class="plan-field">
+                  <span>Food</span>
+                  <input id="budgetFood" data-budget-category="Food" type="number" min="0" max="999999999.99" step="0.01" inputmode="decimal" placeholder="0.00" />
+                </label>
+                <label class="plan-field">
+                  <span>Transport</span>
+                  <input id="budgetTransport" data-budget-category="Transport" type="number" min="0" max="999999999.99" step="0.01" inputmode="decimal" placeholder="0.00" />
+                </label>
+                <label class="plan-field">
+                  <span>Shopping</span>
+                  <input id="budgetShopping" data-budget-category="Shopping" type="number" min="0" max="999999999.99" step="0.01" inputmode="decimal" placeholder="0.00" />
+                </label>
+                <label class="plan-field">
+                  <span>Bills</span>
+                  <input id="budgetBills" data-budget-category="Bills" type="number" min="0" max="999999999.99" step="0.01" inputmode="decimal" placeholder="0.00" />
+                </label>
+                <label class="plan-field">
+                  <span>Entertainment</span>
+                  <input id="budgetEntertainment" data-budget-category="Entertainment" type="number" min="0" max="999999999.99" step="0.01" inputmode="decimal" placeholder="0.00" />
+                </label>
+                <label class="plan-field">
+                  <span>Other</span>
+                  <input id="budgetOther" data-budget-category="Other" type="number" min="0" max="999999999.99" step="0.01" inputmode="decimal" placeholder="0.00" />
+                </label>
+              </div>
+
+              <button type="submit" class="secondary-action">Save plan</button>
+            </form>
+
+            <div class="services-block">
+              <div class="section-heading slim">
+                <h3>Recurring services</h3>
+                <span id="recurringCount">0 tracked</span>
+              </div>
+              <form id="recurringForm" class="recurring-form" novalidate>
+                <label class="plan-field">
+                  <span>Name</span>
+                  <input id="recurringTitle" type="text" maxlength="80" placeholder="Netflix" autocomplete="off" />
+                </label>
+                <label class="plan-field">
+                  <span>Amount</span>
+                  <input id="recurringAmount" type="number" min="0.01" max="999999999.99" step="0.01" inputmode="decimal" placeholder="0.00" />
+                </label>
+                <label class="plan-field">
+                  <span>Category</span>
+                  <select id="recurringCategory">
+                    <option value="Bills">Bills</option>
+                    <option value="Entertainment">Entertainment</option>
+                    <option value="Food">Food</option>
+                    <option value="Transport">Transport</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </label>
+                <label class="plan-field">
+                  <span>Due day</span>
+                  <input id="recurringDay" type="number" min="1" max="31" step="1" inputmode="numeric" placeholder="1" />
+                </label>
+                <button type="submit" class="icon-button" title="Add recurring service" aria-label="Add recurring service">
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </button>
+              </form>
+              <div id="recurringList" class="recurring-list" aria-live="polite"></div>
+            </div>
+
+            <div class="data-tools" aria-label="Data tools">
+              <button type="button" id="exportCsvBtn" class="secondary-action">Export CSV</button>
+              <label class="import-button">
+                <span>Import CSV</span>
+                <input id="importCsvInput" type="file" accept=".csv,text/csv" />
+              </label>
+            </div>
+          </section>
+
+          <section class="analytics-panel" aria-labelledby="chartTitle">
+            <div class="section-heading">
+              <h2 id="chartTitle">Expenses Statistics</h2>
+              <span class="dots" aria-hidden="true">...</span>
+            </div>
+            <div id="monthlyChart" class="monthly-chart" aria-label="Monthly spending bar chart"></div>
+          </section>
+
+          <section class="category-panel" aria-labelledby="summaryTitle">
+            <div class="section-heading">
+              <h2 id="summaryTitle">Where your money went?</h2>
+              <span>Current month</span>
+            </div>
+            <div id="categoryCards" class="category-cards" aria-live="polite"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <template id="categoryCardTemplate">
+      <article class="category-card">
+        <div class="category-card-top">
+          <span class="category-icon"></span>
+          <span class="dots" aria-hidden="true">...</span>
+        </div>
+        <h3 class="category-name"></h3>
+        <div class="category-card-meter">
+          <span class="bar-fill"></span>
+        </div>
+        <div class="category-card-bottom">
+          <strong class="category-percent"></strong>
+          <strong class="category-total"></strong>
+        </div>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
